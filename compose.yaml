@@ -1,0 +1,84 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: angelas_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-tienda_angelas}
+      POSTGRES_USER: ${DB_USERNAME:-angelas_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-angelas_secret_pass}
+      TZ: America/Lima
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - angelas_private
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-angelas_user} -d ${DB_DATABASE:-tienda_angelas}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: angelas_backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/var/www/html
+      - pg_backups:/var/backups/tienda-angelas
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - angelas_private
+      - angelas_public
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: infra/docker/backend.Dockerfile
+    container_name: angelas_scheduler
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: ["sh", "-c", "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"]
+    volumes:
+      - ./backend:/var/www/html
+      - pg_backups:/var/backups/tienda-angelas
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - angelas_private
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infra/docker/frontend.Dockerfile
+    container_name: angelas_frontend
+    restart: unless-stopped
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - angelas_public
+
+networks:
+  angelas_private:
+    driver: bridge
+    internal: true
+  angelas_public:
+    driver: bridge
+
+volumes:
+  pg_data:
+  pg_backups:

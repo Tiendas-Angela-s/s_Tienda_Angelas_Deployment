@@ -1,0 +1,65 @@
+# ==========================================
+# 1. ARCHIVOS SENSIBLES Y DE ENTORNO
+# ==========================================
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# ==========================================
+# 2. DEPENDENCIAS (SE INSTALAN CON COMPOSER / NPM)
+# ==========================================
+/vendor/
+backend/vendor/
+/node_modules/
+frontend/node_modules/
+
+# ==========================================
+# 3. COMPILADOS, CACHÉ Y LOGS DE ANGULAR (FRONTEND)
+# ==========================================
+frontend/dist/
+frontend/.angular/
+frontend/.cache/
+*.tsbuildinfo
+
+# ==========================================
+# 4. ARCHIVOS TEMPORALES Y LOGS DE LARAVEL (BACKEND)
+# ==========================================
+backend/storage/*.key
+backend/storage/app/public/*
+!backend/storage/app/public/.gitignore
+backend/storage/framework/cache/*
+!backend/storage/framework/cache/.gitignore
+backend/storage/framework/sessions/*
+!backend/storage/framework/sessions/.gitignore
+backend/storage/framework/testing/*
+!backend/storage/framework/testing/.gitignore
+backend/storage/framework/views/*
+!backend/storage/framework/views/.gitignore
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+backend/public/storage
+backend/public/hot
+
+# ==========================================
+# 5. DATOS DE BASE DE DATOS Y BACKUPS DE DOCKER
+# ==========================================
+*.sql
+*.sqlite
+*.sqlite3
+postgres-data/
+pgdata/
+backups/
+
+# ==========================================
+# 6. EDITORES Y SISTEMA OPERATIVO
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
