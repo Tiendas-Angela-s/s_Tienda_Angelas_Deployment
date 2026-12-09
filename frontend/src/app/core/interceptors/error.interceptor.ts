@@ -8,8 +8,11 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const notify = inject(NotifyService);
   return next(req).pipe(
     catchError((err) => {
-      const msg = err?.error?.message || 'No se pudo completar la operación. Verifique su conexión o intente de nuevo.';
-      const hint = err?.error?.action_hint;
+      const noHayConexion = err?.status === 0;
+      const msg = noHayConexion
+        ? 'No se pudo conectar con el servidor. Verifique que la API esté activa en http://localhost:8000.'
+        : err?.error?.message || 'No se pudo completar la operación. Verifique su conexión o intente de nuevo.';
+      const hint = noHayConexion ? 'Compruebe el estado del backend y vuelva a intentarlo.' : err?.error?.action_hint;
       notify.show('error', msg, hint);
       return throwError(() => err);
     })

@@ -16,6 +16,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY backend/ /var/www/html/
 
+RUN composer install --no-interaction --prefer-dist --optimize-autoloader
+
 RUN mkdir -p /var/backups/tienda-angelas
 
 EXPOSE 8000

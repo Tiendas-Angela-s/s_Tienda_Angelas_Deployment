@@ -30,6 +30,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
       - pg_backups:/var/backups/tienda-angelas
     depends_on:
       db:
@@ -49,6 +50,7 @@ services:
     command: ["sh", "-c", "while true; do php artisan schedule:run --verbose --no-interaction; sleep 60; done"]
     volumes:
       - ./backend:/var/www/html
+      - /var/www/html/vendor
       - pg_backups:/var/backups/tienda-angelas
     depends_on:
       db:

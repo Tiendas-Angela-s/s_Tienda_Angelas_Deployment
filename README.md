@@ -53,17 +53,37 @@ tienda-angelas/
    ```bash
    cp .env.example .env
    ```
-2. Levantar el entorno completo:
+2. Construir el backend y generar una clave de aplicación:
+   ```bash
+   docker compose build backend
+   docker compose run --rm --no-deps backend php artisan key:generate --show
+   ```
+   Copie el valor mostrado en `APP_KEY` dentro de `.env`. No deje el valor de ejemplo.
+3. Levantar el entorno completo:
    ```bash
    docker compose up -d --build
    ```
-3. Ejecutar migraciones y datos iniciales (3 puestos, roles, cuentas de Rosa Flores y vendedoras, catálogo base):
+4. Ejecutar migraciones y datos iniciales (3 puestos, roles, cuentas de Rosa Flores y vendedoras, catálogo base):
    ```bash
    docker compose exec backend php artisan migrate --seed
    ```
-4. Acceder a la aplicación:
+5. Acceder a la aplicación:
    - **Frontend Angular:** http://localhost:4200
    - **API Laravel v1:** http://localhost:8000/api/v1/health
+
+### Ejecutar Angular desde Windows con la API en Docker
+
+Si ejecuta `npm start` desde `frontend` en lugar de abrir el frontend de Docker,
+el proxy local usa `http://localhost:8000` (el proxy de Docker usa el nombre
+interno `backend`). Primero inicie la API y la base de datos:
+
+```bash
+docker compose up -d db backend
+docker compose exec backend php artisan migrate --seed
+```
+
+Confirme que `http://localhost:8000/api/v1/health` responda con estado `ok`;
+luego, desde `frontend`, ejecute `npm start` y abra http://localhost:4200.
 
 ## Credenciales Iniciales (Entorno de Pruebas / QA)
 - **Administradora:** `rosa.flores@tiendaangelas.pe` / `AdminAngelas2026!`
